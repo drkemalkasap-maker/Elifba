@@ -1,0 +1,40 @@
+const ELIFBA_LETTERS = [
+  { id: 'elif', char: 'ا', name: 'Elif', tip: 'İnce ve dik bir sestir. Kendisinden sonraki harfe bitişmez.', forms: { isolated: 'ا', initial: 'ا', medial: 'ـا', final: 'ـا' } },
+  { id: 'be', char: 'ب', name: 'Bâ', tip: 'Altında tek nokta vardır. İki dudaktan çıkan "b" sesi.', forms: { isolated: 'ب', initial: 'بـ', medial: 'ـبـ', final: 'ـب' } },
+  { id: 'te', char: 'ت', name: 'Tâ', tip: 'Üstünde iki nokta vardır. İnce "t" sesi.', forms: { isolated: 'ت', initial: 'تـ', medial: 'ـتـ', final: 'ـت' } },
+  { id: 'se', char: 'ث', name: 'Sâ (Peltek)', tip: 'Üstünde üç nokta vardır. Dil ucu ön dişlere değdirilerek peltek okunur.', forms: { isolated: 'ث', initial: 'ثـ', medial: 'ـثـ', final: 'ـث' } },
+  { id: 'cim', char: 'ج', name: 'Cîm', tip: 'Karnında tek nokta vardır. Türkçe "c" gibi okunur.', forms: { isolated: 'ج', initial: 'جـ', medial: 'ـجـ', final: 'ـج' } },
+  { id: 'ha', char: 'ح', name: 'Hâ', tip: 'Noktasızdır. Boğazın ortasından hafif hışırtılı ve ince çıkar.', forms: { isolated: 'ح', initial: 'حـ', medial: 'ـحـ', final: 'ـح' } },
+  { id: 'hi', char: 'خ', name: 'Hı (Kalın)', tip: 'Üstünde tek nokta vardır. Boğazın üstünden kalın ve hırıltılı çıkar.', forms: { isolated: 'خ', initial: 'خـ', medial: 'ـخـ', final: 'ـخ' } },
+  { id: 'dal', char: 'د', name: 'Dâl', tip: 'İnce "d" sesi. Kendisinden sonraki harfe bitişmez.', forms: { isolated: 'د', initial: 'د', medial: 'ـد', final: 'ـد' } },
+  { id: 'zel', char: 'ذ', name: 'Zâl (Peltek)', tip: 'Üstünde tek nokta vardır. Peltek "z" sesi; sonraki harfe bitişmez.', forms: { isolated: 'ذ', initial: 'ذ', medial: 'ـذ', final: 'ـذ' } },
+  { id: 'ra', char: 'ر', name: 'Râ', tip: 'Üstün ve ötrede kalın, esrede ince okunur. Sonraki harfe bitişmez.', forms: { isolated: 'ر', initial: 'ر', medial: 'ـر', final: 'ـر' } },
+  { id: 'ze', char: 'ز', name: 'Zây', tip: 'Keskin "z" sesi. Sonraki harfe bitişmez.', forms: { isolated: 'ز', initial: 'ز', medial: 'ـز', final: 'ـز' } },
+  { id: 'sin', char: 'س', name: 'Sîn', tip: 'Üç dişli ve noktasızdır. İnce "s" sesi.', forms: { isolated: 'س', initial: 'سـ', medial: 'ـسـ', final: 'ـس' } },
+  { id: 'sin2', char: 'ش', name: 'Şîn', tip: 'Üstünde üç nokta vardır. İnce "ş" sesi.', forms: { isolated: 'ش', initial: 'شـ', medial: 'ـشـ', final: 'ـش' } },
+  { id: 'sad', char: 'ص', name: 'Sâd (Kalın)', tip: 'Kalın ve dolgun "s" sesi.', forms: { isolated: 'ص', initial: 'صـ', medial: 'ـصـ', final: 'ـص' } },
+  { id: 'dad', char: 'ض', name: 'Dâd (Kalın)', tip: 'Üstünde tek nokta vardır. Kalın "d" sesi.', forms: { isolated: 'ض', initial: 'ضـ', medial: 'ـضـ', final: 'ـض' } },
+  { id: 'ti', char: 'ط', name: 'Tı (Kalın)', tip: 'Kalın "t" sesi.', forms: { isolated: 'ط', initial: 'طـ', medial: 'ـطـ', final: 'ـط' } },
+  { id: 'zi', char: 'ظ', name: 'Zı (Peltek/Kalın)', tip: 'Hem kalın hem peltek "z" sesi.', forms: { isolated: 'ظ', initial: 'ظـ', medial: 'ـظـ', final: 'ـظ' } },
+  { id: 'ayn', char: 'ع', name: 'Ayn', tip: 'Boğazın ortasından derin ve tok çıkar.', forms: { isolated: 'ع', initial: 'عـ', medial: 'ـعـ', final: 'ـع' } },
+  { id: 'gayn', char: 'غ', name: 'Ğayn (Kalın)', tip: 'Üstünde tek nokta vardır. Kalın "ğ" sesi gibi okunur.', forms: { isolated: 'غ', initial: 'غـ', medial: 'ـغـ', final: 'ـغ' } },
+  { id: 'fe', char: 'ف', name: 'Fê', tip: 'Üstünde tek nokta vardır. Türkçe "f" sesi.', forms: { isolated: 'ف', initial: 'فـ', medial: 'ـفـ', final: 'ـف' } },
+  { id: 'kaf', char: 'ق', name: 'Kâf (Kalın)', tip: 'Üstünde iki nokta vardır. Küçük dilden kalın "k" sesi.', forms: { isolated: 'ق', initial: 'قـ', medial: 'ـقـ', final: 'ـق' } },
+  { id: 'kef', char: 'ك', name: 'Kêf', tip: 'İnce "k" sesi.', forms: { isolated: 'ك', initial: 'كـ', medial: 'ـكـ', final: 'ـك' } },
+  { id: 'lam', char: 'ل', name: 'Lâm', tip: 'İnce "l" sesi.', forms: { isolated: 'ل', initial: 'لـ', medial: 'ـلـ', final: 'ـل' } },
+  { id: 'mim', char: 'م', name: 'Mîm', tip: 'Türkçe "m" sesi.', forms: { isolated: 'م', initial: 'مـ', medial: 'ـمـ', final: 'ـم' } },
+  { id: 'nun', char: 'ن', name: 'Nûn', tip: 'Üstünde tek nokta vardır. Türkçe "n" sesi.', forms: { isolated: 'ن', initial: 'نـ', medial: 'ـنـ', final: 'ـن' } },
+  { id: 'vav', char: 'و', name: 'Vâv', tip: 'Dudaklar büzülerek "v/w" sesi verir. Sonraki harfe bitişmez.', forms: { isolated: 'و', initial: 'و', medial: 'ـو', final: 'ـو' } },
+  { id: 'he', char: 'ه', name: 'Hê', tip: 'Göğüsten gelen yumuşak ve ince "h" sesi.', forms: { isolated: 'ه', initial: 'هـ', medial: 'ـهـ', final: 'ـه' } },
+  { id: 'ye', char: 'ي', name: 'Yê', tip: 'Altında iki nokta vardır. Türkçe "y" sesi.', forms: { isolated: 'ي', initial: 'يـ', medial: 'ـيـ', final: 'ـي' } }
+];
+
+const ELIFBA_HAREKELER = [
+  { id: 'ustun', mark: '\u064E', label: 'Üstün (Fetha)', desc: 'Harfin üstüne konur; ince harfleri "e", kalın harfleri "a" sesiyle okutur.' },
+  { id: 'esre', mark: '\u0650', label: 'Esre (Kesra)', desc: 'Harfin altına konur; "i" veya kalın harflerde "ı/i" arası sesle okutur.' },
+  { id: 'otre', mark: '\u064F', label: 'Ötre (Damme)', desc: 'Harfin üstüne konur; "u" veya "ü" sesiyle okutur.' },
+  { id: 'ikiustun', mark: '\u064B', label: 'İki Üstün (Tenvin)', desc: 'Harfin sonuna "-en / -an" sesi ekler.' },
+  { id: 'ikiesre', mark: '\u064D', label: 'İki Esre (Tenvin)', desc: 'Harfin sonuna "-in" sesi ekler.' },
+  { id: 'ikiotre', mark: '\u064C', label: 'İki Ötre (Tenvin)', desc: 'Harfin sonuna "-un / -ün" sesi ekler.' },
+  { id: 'sedde', mark: '\u0651\u064E', label: 'Şedde + Üstün', desc: 'Üzerinde bulunduğu harfi iki kere (tutarak) okutur.' }
+];

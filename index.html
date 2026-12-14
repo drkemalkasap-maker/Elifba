@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f5132" />
+  <meta name="description" content="Herkes için sade, hızlı ve çevrimdışı destekli Elif-Ba ve Kur'an-ı Kerim okuma uygulaması." />
+  <title>Elif-Ba & Kur'an | PWA</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+
+  <!-- Okunaklı Arapça ve Türkçe yazı tipleri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">﷽</span>
+        <div>
+          <h1>Elif-Ba &amp; Kur'an</h1>
+          <p class="subtitle">Öğren, Dinle, Oku</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="installBtn" class="btn btn-outline hidden" type="button" title="Uygulamayı Cihaza Kur">
+          📲 Uygulamayı Kur
+        </button>
+        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Temayı Değiştir" title="Gece / Gündüz Modu">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana Sekme Navigasyonu (Masaüstü üstte, mobilde altta sabit) -->
+    <nav class="main-nav" aria-label="Ana Menü">
+      <button class="nav-btn active" data-tab="elifba" type="button">
+        <span class="nav-icon">أ</span>
+        <span>Elif-Ba</span>
+      </button>
+      <button class="nav-btn" data-tab="kuran" type="button">
+        <span class="nav-icon">📖</span>
+        <span>Kur'an-ı Kerim</span>
+      </button>
+      <button class="nav-btn" data-tab="ayarlar" type="button">
+        <span class="nav-icon">⚙️</span>
+        <span>Ayarlar</span>
+      </button>
+    </nav>
+
+    <!-- İçerik Alanı -->
+    <main class="content">
+      <!-- 1. ELİF-BA BÖLÜMÜ -->
+      <section id="tab-elifba" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Elif-Ba Dersleri</h2>
+            <p class="muted">Harfe dokunarak yazılışını, okunuşunu ve sesini incele.</p>
+          </div>
+          <div class="progress-card">
+            <span id="elifbaProgressText">0 / 28 harf öğrenildi</span>
+            <div class="progress-bar">
+              <div id="elifbaProgressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Elif-Ba Alt Sekmeleri -->
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-subtab="harfler" type="button">Harfler (28)</button>
+          <button class="sub-tab" data-subtab="harekeler" type="button">Harekeler &amp; Heceleme</button>
+          <button class="sub-tab" data-subtab="alistirma" type="button">Mini Test</button>
+        </div>
+
+        <!-- Alt Sekme: Harfler -->
+        <div id="subtab-harfler" class="subtab-panel active">
+          <div id="lettersGrid" class="letters-grid"></div>
+        </div>
+
+        <!-- Alt Sekme: Harekeler -->
+        <div id="subtab-harekeler" class="subtab-panel">
+          <div class="card hareke-intro">
+            <h3>Harekelerle Okuma</h3>
+            <p class="muted">Aşağıdan bir hareke seç ve harflerin nasıl okunduğunu gör.</p>
+            <div id="harekeButtons" class="hareke-buttons"></div>
+          </div>
+          <div id="harekeGrid" class="letters-grid"></div>
+        </div>
+
+        <!-- Alt Sekme: Mini Test -->
+        <div id="subtab-alistirma" class="subtab-panel">
+          <div class="card quiz-card">
+            <div class="quiz-header">
+              <span class="badge" id="quizScoreBadge">Doğru: 0 / 0</span>
+              <button id="nextQuizBtn" class="btn btn-sm btn-outline" type="button">Yeni Soru ↻</button>
+            </div>
+            <p class="quiz-prompt">Aşağıdaki harfin adı nedir?</p>
+            <div id="quizArabic" class="quiz-arabic arabic-text">ا</div>
+            <div id="quizOptions" class="quiz-options"></div>
+            <p id="quizFeedback" class="quiz-feedback"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KUR'AN-I KERİM BÖLÜMÜ -->
+      <section id="tab-kuran" class="tab-panel">
+        <!-- Kaldığım Yer Kartı -->
+        <div id="bookmarkBanner" class="card bookmark-banner hidden">
+          <div>
+            <strong>📌 Kaldığın Yer:</strong>
+            <span id="bookmarkText"></span>
+          </div>
+          <button id="goToBookmarkBtn" class="btn btn-sm btn-primary" type="button">Devam Et →</button>
+        </div>
+
+        <!-- Sure Listesi Görünümü -->
+        <div id="surahListView">
+          <div class="panel-header">
+            <div>
+              <h2>Sureler</h2>
+              <p class="muted">Okumak ve dinlemek istediğin sureyi seç.</p>
+            </div>
+            <div class="search-box">
+              <input id="surahSearch" type="search" placeholder="Sure ara (ör: Yasin, 36, Fatiha)..." aria-label="Sure ara" />
+            </div>
+          </div>
+          <div id="surahListStatus" class="status-msg"></div>
+          <div id="surahGrid" class="surah-grid"></div>
+        </div>
+
+        <!-- Sure Okuma Görünümü -->
+        <div id="surahReaderView" class="hidden">
+          <div class="reader-toolbar card">
+            <button id="backToSurahsBtn" class="btn btn-sm btn-outline" type="button">← Sureler</button>
+            <div class="reader-title">
+              <h2 id="readerSurahName">Sure</h2>
+              <span id="readerSurahMeta" class="muted"></span>
+            </div>
+            <div class="reader-controls">
+              <button id="toggleMealBtn" class="btn btn-sm btn-outline" type="button">Meal: Açık</button>
+              <button id="fontDownBtn" class="btn btn-sm btn-outline" type="button" title="Arapça Yazıyı Küçült">A-</button>
+              <button id="fontUpBtn" class="btn btn-sm btn-outline" type="button" title="Arapça Yazıyı Büyüt">A+</button>
+            </div>
+          </div>
+
+          <div id="readerStatus" class="status-msg"></div>
+          <div id="ayahsContainer" class="ayahs-container"></div>
+        </div>
+      </section>
+
+      <!-- 3. AYARLAR BÖLÜMÜ -->
+      <section id="tab-ayarlar" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Ayarlar &amp; Bilgi</h2>
+            <p class="muted">Uygulama tercihlerini ve kayıtlı ilerlemeni yönet.</p>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <div class="card setting-item">
+            <div>
+              <h3>Görünüm Teması</h3>
+              <p class="muted">Okuma konforu için açık veya koyu tema seç.</p>
+            </div>
+            <button id="settingsThemeBtn" class="btn btn-outline" type="button">Tema Değiştir</button>
+          </div>
+
+          <div class="card setting-item">
+            <div>
+              <h3>Elif-Ba İlerlemesini Sıfırla</h3>
+              <p class="muted">Öğrenilen harf işaretlerini ve test skorunu temizler.</p>
+            </div>
+            <button id="resetProgressBtn" class="btn btn-danger" type="button">Sıfırla</button>
+          </div>
+
+          <div class="card setting-item">
+            <div>
+              <h3>PWA &amp; Çevrimdışı Kullanım</h3>
+              <p class="muted">
+                Bu uygulama saf HTML, CSS ve JavaScript ile hazırlanmıştır. Telefonundan tarayıcı menüsünden
+                <strong>"Ana Ekrana Ekle"</strong> diyerek uygulama gibi kullanabilirsin.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Harf Detay Modalı -->
+  <div id="letterModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalLetterName">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-content card">
+      <button id="closeModalBtn" class="modal-close" type="button" aria-label="Kapat">✕</button>
+      <div class="modal-hero">
+        <div id="modalArabic" class="modal-arabic arabic-text">ا</div>
+        <h3 id="modalLetterName">Elif</h3>
+        <p id="modalPronunciation" class="muted"></p>
+        <button id="speakLetterBtn" class="btn btn-primary" type="button">🔊 Sesli Dinle</button>
+      </div>
+
+      <div class="forms-grid">
+        <div class="form-box">
+          <span class="form-label">Tekil</span>
+          <span id="formIsolated" class="form-char arabic-text"></span>
+        </div>
+        <div class="form-box">
+          <span class="form-label">Başta</span>
+          <span id="formInitial" class="form-char arabic-text"></span>
+        </div>
+        <div class="form-box">
+          <span class="form-label">Ortada</span>
+          <span id="formMedial" class="form-char arabic-text"></span>
+        </div>
+        <div class="form-box">
+          <span class="form-label">Sonda</span>
+          <span id="formFinal" class="form-char arabic-text"></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="toggleLearnedBtn" class="btn btn-outline" type="button">✓ Öğrendim Olarak İşaretle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sabit Ses Oynatıcı Çubuğu (Kur'an ayeti çalarken görünür) -->
+  <div id="audioBar" class="audio-bar hidden">
+    <span id="audioBarLabel">Ayet dinleniyor...</span>
+    <audio id="quranAudio" controls></audio>
+    <button id="closeAudioBarBtn" class="btn btn-sm btn-outline" type="button">✕</button>
+  </div>
+
+  <script src="js/elifba-data.js"></script>
+  <script src="js/elifba.js"></script>
+  <script src="js/kuran.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
