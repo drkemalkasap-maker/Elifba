@@ -1,5 +1,5 @@
 (() => {
-  const APP_VERSION = 'v1.0.1';
+  const APP_VERSION = 'v1.0.2';
   const THEME_KEY = 'app_theme';
   let deferredPrompt = null;
 

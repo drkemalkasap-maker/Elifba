@@ -16,13 +16,36 @@ const ElifBaModule = (() => {
     localStorage.setItem(QUIZ_KEY, JSON.stringify(quizState));
   }
 
-  function speakArabic(text) {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ar-SA';
-    utter.rate = 0.85;
-    window.speechSynthesis.speak(utter);
+  let letterAudio = null;
+
+  function playLetterAudio(letterId) {
+    if (!letterId) return;
+    if (!letterAudio) {
+      letterAudio = new Audio();
+    }
+    letterAudio.pause();
+    letterAudio.src = `./audio/letters/${letterId}.mp3`;
+    letterAudio.currentTime = 0;
+    letterAudio.play().catch(() => {});
+  }
+
+  function speakArabic(text, fallbackLetterId = null) {
+    if ('speechSynthesis' in window) {
+      const voices = window.speechSynthesis.getVoices();
+      const arabicVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
+      if (arabicVoice) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.voice = arabicVoice;
+        utter.lang = arabicVoice.lang;
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+    }
+    if (fallbackLetterId) {
+      playLetterAudio(fallbackLetterId);
+    }
   }
 
   function updateProgress() {
@@ -108,7 +131,7 @@ const ElifBaModule = (() => {
         <span class="letter-arabic arabic-text">${combined}</span>
         <span class="letter-name">${item.name}</span>
       `;
-      card.addEventListener('click', () => speakArabic(combined));
+      card.addEventListener('click', () => speakArabic(combined, item.id));
       grid.appendChild(card);
     });
   }
@@ -162,7 +185,7 @@ const ElifBaModule = (() => {
       btn.classList.add('correct');
       feedback.textContent = `Tebrikler! Bu harf ${currentQuizLetter.name}.`;
       feedback.classList.add('success');
-      speakArabic(currentQuizLetter.char);
+      playLetterAudio(currentQuizLetter.id);
     } else {
       btn.classList.add('wrong');
       feedback.textContent = `Yanlış. Doğru cevap: ${currentQuizLetter.name}.`;
@@ -201,7 +224,7 @@ const ElifBaModule = (() => {
     document.getElementById('closeModalBtn').addEventListener('click', closeLetterModal);
     document.getElementById('modalBackdrop').addEventListener('click', closeLetterModal);
     document.getElementById('speakLetterBtn').addEventListener('click', () => {
-      if (activeLetter) speakArabic(activeLetter.char);
+      if (activeLetter) playLetterAudio(activeLetter.id);
     });
     document.getElementById('toggleLearnedBtn').addEventListener('click', () => {
       if (!activeLetter) return;

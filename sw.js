@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elifba-kuran-v1.0.1';
+const CACHE_NAME = 'elifba-kuran-v1.0.2';
 const ASSETS = [
   './',
   './index.html',
@@ -48,8 +48,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Yerel dosyalar için önce önbellek, yoksa ağ
+  // Yerel dosyalar için önce önbellek, yoksa ağdan alıp önbelleğe ekle
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      });
+    })
   );
 });
