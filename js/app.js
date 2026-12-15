@@ -1,4 +1,5 @@
 (() => {
+  const APP_VERSION = 'v1.0.1';
   const THEME_KEY = 'app_theme';
   let deferredPrompt = null;
 
@@ -47,6 +48,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const versionHeader = document.getElementById('appVersionHeader');
+    const versionBadge = document.getElementById('appVersionBadge');
+    if (versionHeader) versionHeader.textContent = APP_VERSION;
+    if (versionBadge) versionBadge.textContent = APP_VERSION;
+
     const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
     applyTheme(savedTheme);
 
