@@ -24,7 +24,7 @@ const ElifBaModule = (() => {
       letterAudio = new Audio();
     }
     letterAudio.pause();
-    letterAudio.src = `./audio/letters/${letterId}.mp3`;
+    letterAudio.src = `./audio/letters/${letterId}.mp3?v=1.0.5`;
     letterAudio.currentTime = 0;
     letterAudio.play().catch(() => {});
   }
