@@ -20,26 +20,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Üst Başlık -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-icon" aria-hidden="true">﷽</span>
-        <div>
-          <h1>Elif-Ba &amp; Kur'an</h1>
-          <p class="subtitle">Öğren, Dinle, Oku • <span id="appVersionHeader">v1.0.5</span></p>
-        </div>
-      </div>
-
-      <div class="topbar-actions">
-        <button id="installBtn" class="btn btn-outline hidden" type="button" title="Uygulamayı Cihaza Kur">
-          📲 Uygulamayı Kur
-        </button>
-        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Temayı Değiştir" title="Gece / Gündüz Modu">
-          🌙
-        </button>
-      </div>
-    </header>
-
     <!-- Ana Sekme Navigasyonu (Masaüstü üstte, mobilde altta sabit) -->
     <nav class="main-nav" aria-label="Ana Menü">
       <button class="nav-btn active" data-tab="elifba" type="button">
@@ -110,49 +90,35 @@
         </div>
       </section>
 
-      <!-- 2. KUR'AN-I KERİM BÖLÜMÜ -->
+      <!-- 2. KUR'AN-I KERİM BÖLÜMÜ (SAYFA SAYFA) -->
       <section id="tab-kuran" class="tab-panel">
-        <!-- Kaldığım Yer Kartı -->
-        <div id="bookmarkBanner" class="card bookmark-banner hidden">
-          <div>
-            <strong>📌 Kaldığın Yer:</strong>
-            <span id="bookmarkText"></span>
+        <div class="reader-toolbar card">
+          <div class="page-nav-group">
+            <button id="prevPageBtn" class="btn btn-sm btn-outline" type="button" aria-label="Önceki Sayfa">←</button>
+            <div class="page-input-wrap">
+              <input id="pageInput" type="number" min="1" max="604" value="1" aria-label="Sayfa numarası" />
+              <span class="muted">/ 604</span>
+            </div>
+            <button id="goPageBtn" class="btn btn-sm btn-primary" type="button">Git</button>
+            <button id="nextPageBtn" class="btn btn-sm btn-outline" type="button" aria-label="Sonraki Sayfa">→</button>
           </div>
-          <button id="goToBookmarkBtn" class="btn btn-sm btn-primary" type="button">Devam Et →</button>
+
+          <div class="reader-controls">
+            <button id="bookmarkPageBtn" class="btn btn-sm btn-outline" type="button" title="Bu Sayfayı Kaydet">📌</button>
+            <button id="goBookmarkBtn" class="btn btn-sm btn-outline hidden" type="button">Kayıtlı Sayfa</button>
+            <button id="toggleMealBtn" class="btn btn-sm btn-outline" type="button">Meal: Açık</button>
+            <button id="fontDownBtn" class="btn btn-sm btn-outline" type="button" title="Arapça Yazıyı Küçült">A-</button>
+            <button id="fontUpBtn" class="btn btn-sm btn-outline" type="button" title="Arapça Yazıyı Büyüt">A+</button>
+          </div>
         </div>
 
-        <!-- Sure Listesi Görünümü -->
-        <div id="surahListView">
-          <div class="panel-header">
-            <div>
-              <h2>Sureler</h2>
-              <p class="muted">Okumak ve dinlemek istediğin sureyi seç.</p>
-            </div>
-            <div class="search-box">
-              <input id="surahSearch" type="search" placeholder="Sure ara (ör: Yasin, 36, Fatiha)..." aria-label="Sure ara" />
-            </div>
-          </div>
-          <div id="surahListStatus" class="status-msg"></div>
-          <div id="surahGrid" class="surah-grid"></div>
-        </div>
+        <div id="pageMeta" class="page-meta muted"></div>
+        <div id="readerStatus" class="status-msg"></div>
+        <div id="ayahsContainer" class="ayahs-container"></div>
 
-        <!-- Sure Okuma Görünümü -->
-        <div id="surahReaderView" class="hidden">
-          <div class="reader-toolbar card">
-            <button id="backToSurahsBtn" class="btn btn-sm btn-outline" type="button">← Sureler</button>
-            <div class="reader-title">
-              <h2 id="readerSurahName">Sure</h2>
-              <span id="readerSurahMeta" class="muted"></span>
-            </div>
-            <div class="reader-controls">
-              <button id="toggleMealBtn" class="btn btn-sm btn-outline" type="button">Meal: Açık</button>
-              <button id="fontDownBtn" class="btn btn-sm btn-outline" type="button" title="Arapça Yazıyı Küçült">A-</button>
-              <button id="fontUpBtn" class="btn btn-sm btn-outline" type="button" title="Arapça Yazıyı Büyüt">A+</button>
-            </div>
-          </div>
-
-          <div id="readerStatus" class="status-msg"></div>
-          <div id="ayahsContainer" class="ayahs-container"></div>
+        <div id="pageFooterNav" class="page-footer-nav hidden">
+          <button id="prevPageBottomBtn" class="btn btn-outline" type="button">← Önceki Sayfa</button>
+          <button id="nextPageBottomBtn" class="btn btn-primary" type="button">Sonraki Sayfa →</button>
         </div>
       </section>
 
@@ -195,9 +161,12 @@
           <div class="card setting-item">
             <div>
               <h3>Uygulama Sürümü</h3>
-              <p class="muted">Yeni güncellemeleri buradan ve üst başlıktan takip edebilirsin.</p>
+              <p class="muted">Yeni güncellemeleri buradan takip edebilirsin.</p>
             </div>
-            <span id="appVersionBadge" class="badge">v1.0.5</span>
+            <div class="setting-actions">
+              <button id="installBtn" class="btn btn-sm btn-primary hidden" type="button">📲 Uygulamayı Kur</button>
+              <span id="appVersionBadge" class="badge">v1.0.6</span>
+            </div>
           </div>
         </div>
       </section>

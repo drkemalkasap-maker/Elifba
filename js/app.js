@@ -1,13 +1,13 @@
 (() => {
-  const APP_VERSION = 'v1.0.5';
+  const APP_VERSION = 'v1.0.6';
   const THEME_KEY = 'app_theme';
   let deferredPrompt = null;
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(THEME_KEY, theme);
-    const icon = theme === 'dark' ? '☀️' : '🌙';
-    document.getElementById('themeToggle').textContent = icon;
+    const btn = document.getElementById('settingsThemeBtn');
+    if (btn) btn.textContent = theme === 'dark' ? '☀️ Açık Tema' : '🌙 Koyu Tema';
   }
 
   function toggleTheme() {
@@ -58,15 +58,12 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const versionHeader = document.getElementById('appVersionHeader');
     const versionBadge = document.getElementById('appVersionBadge');
-    if (versionHeader) versionHeader.textContent = APP_VERSION;
     if (versionBadge) versionBadge.textContent = APP_VERSION;
 
     const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
     applyTheme(savedTheme);
 
-    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
     document.getElementById('settingsThemeBtn').addEventListener('click', toggleTheme);
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       ElifBaModule.resetProgress();

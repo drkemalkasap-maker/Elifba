@@ -1,178 +1,169 @@
 const KuranModule = (() => {
-  const SURAH_CACHE_KEY = 'kuran_surahs_cache';
-  const BOOKMARK_KEY = 'kuran_bookmark';
+  const TOTAL_PAGES = 604;
+  const LAST_PAGE_KEY = 'kuran_last_page';
+  const BOOKMARK_PAGE_KEY = 'kuran_bookmark_page';
   const FONT_SIZE_KEY = 'kuran_arabic_font_size';
 
-  let surahs = [];
+  let currentPage = Math.min(TOTAL_PAGES, Math.max(1, parseInt(localStorage.getItem(LAST_PAGE_KEY) || '1', 10) || 1));
   let showMeal = true;
   let arabicFontSize = parseFloat(localStorage.getItem(FONT_SIZE_KEY) || '2.0');
   let currentAyahs = [];
-  let currentSurahMeta = null;
   let currentAudioIndex = -1;
+  const pageCache = new Map();
 
   const audioEl = () => document.getElementById('quranAudio');
   const audioBar = () => document.getElementById('audioBar');
 
-  function getBookmark() {
-    try {
-      return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || 'null');
-    } catch {
-      return null;
+  function getBookmarkPage() {
+    const val = parseInt(localStorage.getItem(BOOKMARK_PAGE_KEY) || '0', 10);
+    return val >= 1 && val <= TOTAL_PAGES ? val : null;
+  }
+
+  function updateBookmarkUI() {
+    const saved = getBookmarkPage();
+    const saveBtn = document.getElementById('bookmarkPageBtn');
+    const goBtn = document.getElementById('goBookmarkBtn');
+
+    if (saveBtn) {
+      const isCurrent = saved === currentPage;
+      saveBtn.classList.toggle('btn-primary', isCurrent);
+      saveBtn.classList.toggle('btn-outline', !isCurrent);
+      saveBtn.textContent = isCurrent ? '📌 Kayıtlı' : '📌';
     }
-  }
 
-  function saveBookmark(surahNumber, surahName, ayahNumber) {
-    const data = { surahNumber, surahName, ayahNumber };
-    localStorage.setItem(BOOKMARK_KEY, JSON.stringify(data));
-    renderBookmarkBanner();
-  }
-
-  function renderBookmarkBanner() {
-    const bm = getBookmark();
-    const banner = document.getElementById('bookmarkBanner');
-    if (!bm) {
-      banner.classList.add('hidden');
-      return;
-    }
-    document.getElementById('bookmarkText').textContent = `${bm.surahName} Suresi, ${bm.ayahNumber}. Ayet`;
-    banner.classList.remove('hidden');
-  }
-
-  async function loadSurahs() {
-    const status = document.getElementById('surahListStatus');
-    const cached = localStorage.getItem(SURAH_CACHE_KEY);
-
-    if (cached) {
-      try {
-        surahs = JSON.parse(cached);
-        renderSurahList(surahs);
-        return;
-      } catch {
-        localStorage.removeItem(SURAH_CACHE_KEY);
+    if (goBtn) {
+      if (saved && saved !== currentPage) {
+        goBtn.textContent = `📌 ${saved}. Sayfa`;
+        goBtn.classList.remove('hidden');
+      } else {
+        goBtn.classList.add('hidden');
       }
     }
-
-    status.textContent = 'Sure listesi yükleniyor...';
-    try {
-      const res = await fetch('https://api.alquran.cloud/v1/surah');
-      if (!res.ok) throw new Error('Ağ hatası');
-      const json = await res.json();
-      surahs = json.data || [];
-      localStorage.setItem(SURAH_CACHE_KEY, JSON.stringify(surahs));
-      status.textContent = '';
-      renderSurahList(surahs);
-    } catch {
-      status.innerHTML = 'Sure listesi yüklenemedi. İnternet bağlantını kontrol edip tekrar dene. <button id="retrySurahsBtn" class="btn btn-sm btn-outline" type="button">Tekrar Dene</button>';
-      const retryBtn = document.getElementById('retrySurahsBtn');
-      if (retryBtn) retryBtn.addEventListener('click', loadSurahs);
-    }
   }
 
-  function renderSurahList(list) {
-    const grid = document.getElementById('surahGrid');
-    grid.innerHTML = '';
-
-    if (!list.length) {
-      grid.innerHTML = '<p class="muted">Aramana uygun sure bulunamadı.</p>';
-      return;
-    }
-
-    list.forEach((s) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'surah-card card';
-      card.innerHTML = `
-        <div class="surah-num">${s.number}</div>
-        <div class="surah-info">
-          <strong>${s.englishName}</strong>
-          <span class="muted">${s.numberOfAyahs} Ayet • ${s.revelationType === 'Meccan' ? 'Mekki' : 'Medeni'}</span>
-        </div>
-        <div class="surah-arabic arabic-text">${s.name}</div>
-      `;
-      card.addEventListener('click', () => openSurah(s.number));
-      grid.appendChild(card);
-    });
+  function updatePageButtons() {
+    document.getElementById('pageInput').value = currentPage;
+    const prevDisabled = currentPage <= 1;
+    const nextDisabled = currentPage >= TOTAL_PAGES;
+    document.getElementById('prevPageBtn').disabled = prevDisabled;
+    document.getElementById('prevPageBottomBtn').disabled = prevDisabled;
+    document.getElementById('nextPageBtn').disabled = nextDisabled;
+    document.getElementById('nextPageBottomBtn').disabled = nextDisabled;
+    updateBookmarkUI();
   }
 
-  async function openSurah(surahNumber, targetAyah = null) {
-    document.getElementById('surahListView').classList.add('hidden');
-    document.getElementById('surahReaderView').classList.remove('hidden');
+  async function fetchPageData(pageNumber) {
+    if (pageCache.has(pageNumber)) {
+      return pageCache.get(pageNumber);
+    }
+
+    const base = `https://api.alquran.cloud/v1/page/${pageNumber}`;
+    const [arRes, trRes, audioRes] = await Promise.all([
+      fetch(`${base}/quran-uthmani`),
+      fetch(`${base}/tr.diyanet`),
+      fetch(`${base}/ar.alafasy`)
+    ]);
+
+    if (!arRes.ok || !trRes.ok || !audioRes.ok) {
+      throw new Error('Sayfa alınamadı');
+    }
+
+    const [arJson, trJson, audioJson] = await Promise.all([
+      arRes.json(),
+      trRes.json(),
+      audioRes.json()
+    ]);
+
+    const arAyahs = arJson.data.ayahs || [];
+    const trAyahs = trJson.data.ayahs || [];
+    const audioAyahs = audioJson.data.ayahs || [];
+
+    const ayahs = arAyahs.map((a, idx) => ({
+      numberInSurah: a.numberInSurah,
+      surahNumber: a.surah.number,
+      surahName: a.surah.englishName,
+      surahArabic: a.surah.name,
+      juz: a.juz,
+      arabic: a.text,
+      tr: trAyahs[idx] ? trAyahs[idx].text : '',
+      audio: audioAyahs[idx] ? audioAyahs[idx].audio : ''
+    }));
+
+    pageCache.set(pageNumber, ayahs);
+    return ayahs;
+  }
+
+  async function loadPage(pageNumber, scrollToTop = true) {
+    const target = Math.min(TOTAL_PAGES, Math.max(1, parseInt(pageNumber, 10) || 1));
+    currentPage = target;
+    localStorage.setItem(LAST_PAGE_KEY, String(currentPage));
+    updatePageButtons();
 
     const status = document.getElementById('readerStatus');
     const container = document.getElementById('ayahsContainer');
+    const footerNav = document.getElementById('pageFooterNav');
+    const metaEl = document.getElementById('pageMeta');
+
     container.innerHTML = '';
-    status.textContent = 'Sure yükleniyor...';
+    footerNav.classList.add('hidden');
+    metaEl.textContent = '';
+    status.textContent = `${currentPage}. sayfa yükleniyor...`;
 
     try {
-      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-uthmani,tr.diyanet,ar.alafasy`);
-      if (!res.ok) throw new Error('Sure alınamadı');
-      const json = await res.json();
-      const [arabicEd, trEd, audioEd] = json.data;
-
-      currentSurahMeta = {
-        number: arabicEd.number,
-        name: arabicEd.englishName,
-        arabicName: arabicEd.name,
-        ayahCount: arabicEd.numberOfAyahs
-      };
-
-      document.getElementById('readerSurahName').textContent = `${arabicEd.number}. ${arabicEd.englishName}`;
-      document.getElementById('readerSurahMeta').textContent = `${arabicEd.name} • ${arabicEd.numberOfAyahs} Ayet`;
-
-      currentAyahs = arabicEd.ayahs.map((a, idx) => ({
-        numberInSurah: a.numberInSurah,
-        arabic: a.text,
-        tr: trEd.ayahs[idx] ? trEd.ayahs[idx].text : '',
-        audio: audioEd.ayahs[idx] ? audioEd.ayahs[idx].audio : ''
-      }));
-
+      currentAyahs = await fetchPageData(currentPage);
       status.textContent = '';
-      renderAyahs(targetAyah);
+
+      if (currentAyahs.length) {
+        const juz = currentAyahs[0].juz;
+        const surahNames = [...new Set(currentAyahs.map((a) => a.surahName))].join(' • ');
+        metaEl.textContent = `${currentPage}. Sayfa • Cüz ${juz} • ${surahNames}`;
+      }
+
+      renderAyahs();
+      footerNav.classList.remove('hidden');
+      if (scrollToTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } catch {
-      status.innerHTML = 'Sure yüklenemedi. İnternet bağlantını kontrol et. <button id="retrySurahOpenBtn" class="btn btn-sm btn-outline" type="button">Tekrar Dene</button>';
-      const btn = document.getElementById('retrySurahOpenBtn');
-      if (btn) btn.addEventListener('click', () => openSurah(surahNumber, targetAyah));
+      status.innerHTML = `${currentPage}. sayfa yüklenemedi. İnternet bağlantını kontrol et. <button id="retryPageBtn" class="btn btn-sm btn-outline" type="button">Tekrar Dene</button>`;
+      const btn = document.getElementById('retryPageBtn');
+      if (btn) btn.addEventListener('click', () => loadPage(currentPage, false));
     }
   }
 
-  function renderAyahs(scrollToAyah = null) {
+  function renderAyahs() {
     const container = document.getElementById('ayahsContainer');
     container.innerHTML = '';
-    const bm = getBookmark();
+    let lastSurahNumber = null;
 
     currentAyahs.forEach((ayah, idx) => {
-      const isBookmarked = bm && bm.surahNumber === currentSurahMeta.number && bm.ayahNumber === ayah.numberInSurah;
-      const card = document.createElement('article');
-      card.className = `card ayah-card${isBookmarked ? ' bookmarked' : ''}`;
-      card.id = `ayah-${ayah.numberInSurah}`;
+      if (ayah.surahNumber !== lastSurahNumber) {
+        lastSurahNumber = ayah.surahNumber;
+        if (ayah.numberInSurah === 1 || idx === 0) {
+          const divider = document.createElement('div');
+          divider.className = 'surah-divider card';
+          divider.innerHTML = `
+            <strong>${ayah.surahNumber}. ${ayah.surahName}</strong>
+            <span class="arabic-text surah-arabic">${ayah.surahArabic}</span>
+          `;
+          container.appendChild(divider);
+        }
+      }
 
+      const card = document.createElement('article');
+      card.className = 'card ayah-card';
       card.innerHTML = `
         <div class="ayah-top">
-          <span class="badge">${currentSurahMeta.number}:${ayah.numberInSurah}</span>
-          <div class="ayah-actions">
-            <button class="btn btn-sm btn-outline play-ayah-btn" type="button" data-index="${idx}">▶ Dinle</button>
-            <button class="btn btn-sm ${isBookmarked ? 'btn-primary' : 'btn-outline'} bookmark-ayah-btn" type="button" data-ayah="${ayah.numberInSurah}">
-              ${isBookmarked ? '📌 Kayıtlı' : '📌 Kaldığım Yer'}
-            </button>
-          </div>
+          <span class="badge">${ayah.surahNumber}:${ayah.numberInSurah}</span>
+          <button class="btn btn-sm btn-outline play-ayah-btn" type="button" data-index="${idx}">▶ Dinle</button>
         </div>
         <p class="ayah-arabic arabic-text" style="font-size: ${arabicFontSize}rem">${ayah.arabic}</p>
         <p class="ayah-tr${showMeal ? '' : ' hidden'}">${ayah.tr}</p>
       `;
 
       card.querySelector('.play-ayah-btn').addEventListener('click', () => playAyah(idx));
-      card.querySelector('.bookmark-ayah-btn').addEventListener('click', () => {
-        saveBookmark(currentSurahMeta.number, currentSurahMeta.name, ayah.numberInSurah);
-        renderAyahs();
-      });
-
       container.appendChild(card);
     });
-
-    if (scrollToAyah) {
-      const targetEl = document.getElementById(`ayah-${scrollToAyah}`);
-      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
   }
 
   function playAyah(index) {
@@ -184,7 +175,7 @@ const KuranModule = (() => {
     player.src = ayah.audio;
     player.play().catch(() => {});
 
-    document.getElementById('audioBarLabel').textContent = `${currentSurahMeta.name} • ${ayah.numberInSurah}. Ayet`;
+    document.getElementById('audioBarLabel').textContent = `Sayfa ${currentPage} • ${ayah.surahName} ${ayah.numberInSurah}. Ayet`;
     audioBar().classList.remove('hidden');
   }
 
@@ -197,23 +188,27 @@ const KuranModule = (() => {
   }
 
   function init() {
-    renderBookmarkBanner();
-    loadSurahs();
+    const pageInput = document.getElementById('pageInput');
+    const goToInputPage = () => loadPage(pageInput.value);
 
-    document.getElementById('surahSearch').addEventListener('input', (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      const filtered = surahs.filter(
-        (s) =>
-          String(s.number) === q ||
-          s.englishName.toLowerCase().includes(q) ||
-          s.name.includes(q)
-      );
-      renderSurahList(filtered);
+    document.getElementById('goPageBtn').addEventListener('click', goToInputPage);
+    pageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') goToInputPage();
     });
 
-    document.getElementById('backToSurahsBtn').addEventListener('click', () => {
-      document.getElementById('surahReaderView').classList.add('hidden');
-      document.getElementById('surahListView').classList.remove('hidden');
+    document.getElementById('prevPageBtn').addEventListener('click', () => loadPage(currentPage - 1));
+    document.getElementById('nextPageBtn').addEventListener('click', () => loadPage(currentPage + 1));
+    document.getElementById('prevPageBottomBtn').addEventListener('click', () => loadPage(currentPage - 1));
+    document.getElementById('nextPageBottomBtn').addEventListener('click', () => loadPage(currentPage + 1));
+
+    document.getElementById('bookmarkPageBtn').addEventListener('click', () => {
+      localStorage.setItem(BOOKMARK_PAGE_KEY, String(currentPage));
+      updateBookmarkUI();
+    });
+
+    document.getElementById('goBookmarkBtn').addEventListener('click', () => {
+      const saved = getBookmarkPage();
+      if (saved) loadPage(saved);
     });
 
     document.getElementById('toggleMealBtn').addEventListener('click', (e) => {
@@ -227,12 +222,6 @@ const KuranModule = (() => {
     document.getElementById('fontUpBtn').addEventListener('click', () => updateArabicFontSize(0.2));
     document.getElementById('fontDownBtn').addEventListener('click', () => updateArabicFontSize(-0.2));
 
-    document.getElementById('goToBookmarkBtn').addEventListener('click', () => {
-      const bm = getBookmark();
-      if (bm) openSurah(bm.surahNumber, bm.ayahNumber);
-    });
-
-    // Sonraki ayete otomatik geçiş
     audioEl().addEventListener('ended', () => {
       if (currentAudioIndex >= 0 && currentAudioIndex + 1 < currentAyahs.length) {
         playAyah(currentAudioIndex + 1);
@@ -243,6 +232,8 @@ const KuranModule = (() => {
       audioEl().pause();
       audioBar().classList.add('hidden');
     });
+
+    loadPage(currentPage, false);
   }
 
   return { init };
