@@ -124,50 +124,14 @@
 
       <!-- 3. AYARLAR BÖLÜMÜ -->
       <section id="tab-ayarlar" class="tab-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Ayarlar &amp; Bilgi</h2>
-            <p class="muted">Uygulama tercihlerini ve kayıtlı ilerlemeni yönet.</p>
-          </div>
-        </div>
-
         <div class="settings-list">
           <div class="card setting-item">
-            <div>
-              <h3>Görünüm Teması</h3>
-              <p class="muted">Okuma konforu için açık veya koyu tema seç.</p>
-            </div>
-            <button id="settingsThemeBtn" class="btn btn-outline" type="button">Tema Değiştir</button>
+            <span>Sürüm: <strong id="appVersionBadge">v1.0.7</strong></span>
           </div>
 
-          <div class="card setting-item">
-            <div>
-              <h3>Elif-Ba İlerlemesini Sıfırla</h3>
-              <p class="muted">Öğrenilen harf işaretlerini ve test skorunu temizler.</p>
-            </div>
-            <button id="resetProgressBtn" class="btn btn-danger" type="button">Sıfırla</button>
-          </div>
-
-          <div class="card setting-item">
-            <div>
-              <h3>PWA &amp; Çevrimdışı Kullanım</h3>
-              <p class="muted">
-                Bu uygulama saf HTML, CSS ve JavaScript ile hazırlanmıştır. Telefonundan tarayıcı menüsünden
-                <strong>"Ana Ekrana Ekle"</strong> diyerek uygulama gibi kullanabilirsin.
-              </p>
-            </div>
-          </div>
-
-          <div class="card setting-item">
-            <div>
-              <h3>Uygulama Sürümü</h3>
-              <p class="muted">Yeni güncellemeleri buradan takip edebilirsin.</p>
-            </div>
-            <div class="setting-actions">
-              <button id="installBtn" class="btn btn-sm btn-primary hidden" type="button">📲 Uygulamayı Kur</button>
-              <span id="appVersionBadge" class="badge">v1.0.6</span>
-            </div>
-          </div>
+          <button id="settingsThemeBtn" class="card setting-item setting-btn" type="button">
+            <span>Tema: <strong id="themeLabel">Aydınlık</strong></span>
+          </button>
         </div>
       </section>
     </main>

@@ -1,13 +1,12 @@
 (() => {
-  const APP_VERSION = 'v1.0.6';
+  const APP_VERSION = 'v1.0.7';
   const THEME_KEY = 'app_theme';
-  let deferredPrompt = null;
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(THEME_KEY, theme);
-    const btn = document.getElementById('settingsThemeBtn');
-    if (btn) btn.textContent = theme === 'dark' ? '☀️ Açık Tema' : '🌙 Koyu Tema';
+    const label = document.getElementById('themeLabel');
+    if (label) label.textContent = theme === 'dark' ? 'Karanlık' : 'Aydınlık';
   }
 
   function toggleTheme() {
@@ -40,21 +39,6 @@
         .then((reg) => reg.update().catch(() => {}))
         .catch(() => {});
     }
-
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.classList.remove('hidden');
-    });
-
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.classList.add('hidden');
-    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -65,9 +49,6 @@
     applyTheme(savedTheme);
 
     document.getElementById('settingsThemeBtn').addEventListener('click', toggleTheme);
-    document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      ElifBaModule.resetProgress();
-    });
 
     initTabs();
     initPWA();
